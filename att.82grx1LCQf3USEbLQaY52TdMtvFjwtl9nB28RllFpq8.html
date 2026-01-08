@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Ameryka</title>
+<style>
+body { font-family: Arial; text-align:center; margin:0; }
+button { font-size:18px; padding:10px 20px; margin:10px; }
+#question { font-size:20px; margin:10px; }
+#score { font-size:18px; }
+#map { width:100%; max-width:500px; }
+.dot {
+ position:absolute; width:14px; height:14px;
+ background:red; border-radius:50%;
+ transform:translate(-50%,-50%);
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+<h2>Wybierz grę</h2>
+<button onclick="startGame(north)">Ameryka Północna</button>
+<button onclick="startGame(south)">Ameryka Południowa</button>
+</div>
+
+<div id="game" style="display:none;">
+<h2 id="question"></h2>
+<div id="score">Punkty: 0</div>
+<div style="position:relative; display:inline-block;">
+<img id="map" src="https://upload.wikimedia.org/wikipedia/commons/9/93/Americas_satellite_map.jpg">
+<div id="answer" class="dot" style="display:none;"></div>
+</div>
+</div>
+
+<script>
+// =================== AMERYKA PÓŁNOCNA ===================
+const north = [
+ // MORZA
+ {n:"Morze Beauforta",x:40,y:10},{n:"Morze Baffina",x:50,y:15},
+ {n:"Morze Sargassowe",x:65,y:35},{n:"Morze Karaibskie",x:55,y:45},
+ {n:"Morze Czukockie",x:30,y:10},
+
+ // ZATOKI
+ {n:"Zatoka Hudsona",x:50,y:25},{n:"Zatoka Św. Wawrzyńca",x:60,y:30},
+ {n:"Zatoka Meksykańska",x:55,y:42},{n:"Zatoka Kalifornijska",x:35,y:45},
+ {n:"Zatoka Alaska",x:30,y:15},
+
+ // CIEŚNINY
+ {n:"Cieśnina Davisa",x:50,y:18},{n:"Cieśnina Hudsona",x:55,y:22},
+ {n:"Cieśnina Florydzka",x:58,y:40},{n:"Cieśnina Jukatańska",x:56,y:44},
+ {n:"Cieśnina Beringa",x:25,y:10},
+
+ // PÓŁWYSPY
+ {n:"Półwysep Alaska",x:25,y:18},{n:"Półwysep Kalifornijski",x:33,y:48},
+ {n:"Półwysep Jukatan",x:55,y:48},{n:"Półwysep Labrador",x:55,y:28},
+ {n:"Półwysep Floryda",x:58,y:38},
+
+ // WYSPY
+ {n:"Grenlandia",x:55,y:12},{n:"Ziemia Baffina",x:48,y:18},
+ {n:"Nowa Fundlandia",x:60,y:30},{n:"Kuba",x:55,y:45},
+ {n:"Haiti",x:58,y:46},{n:"Jamajka",x:54,y:47},
+ {n:"Wyspa Wiktorii",x:42,y:20},{n:"Wyspy Królowej Elżbiety",x:45,y:15},
+ {n:"Bahamy",x:60,y:40},{n:"Wielkie Antyle",x:56,y:46},
+ {n:"Małe Antyle",x:60,y:48},
+
+ // RZEKI
+ {n:"Missisipi",x:52,y:38},{n:"Missouri",x:50,y:36},
+ {n:"Rzeka Św. Wawrzyńca",x:60,y:28},{n:"Rio Grande",x:48,y:42},
+ {n:"Mackenzie",x:40,y:18},{n:"Jukon",x:30,y:18},
+ {n:"Kolorado",x:38,y:40},
+
+ // JEZIORA
+ {n:"Górne",x:50,y:32},{n:"Huron",x:52,y:33},
+ {n:"Michigan",x:50,y:34},{n:"Erie",x:54,y:35},
+ {n:"Ontario",x:56,y:34},{n:"Wielkie Niedźwiedzie",x:40,y:22},
+ {n:"Winnipeg",x:46,y:28},{n:"Niewolnicze",x:42,y:24},
+
+ // GÓRY / WYŻYNY / NIZINY
+ {n:"Kordyliery",x:30,y:35},{n:"Appalachy",x:55,y:35},
+ {n:"Góry Skaliste",x:35,y:32},{n:"Sierra Madre",x:35,y:42},
+ {n:"Wielkie Równiny",x:45,y:35},{n:"Wyżyna Labradorska",x:55,y:25},
+ {n:"Wyżyna Meksykańska",x:40,y:45},{n:"Wyżyna Kolorado",x:38,y:38},
+ {n:"Nizina Zatokowa",x:52,y:42},{n:"Nizina Atlantycka",x:58,y:36},
+ {n:"Nizina Hudsona",x:50,y:27},{n:"Niziny Wewnętrzne",x:47,y:34}
+];
+
+// =================== AMERYKA POŁUDNIOWA ===================
+const south = [
+ // MORZE / ZATOKI
+ {n:"Morze Karaibskie",x:55,y:45},
+ {n:"Zatoka La Platy",x:62,y:78},{n:"Zatoka Panamska",x:50,y:52},
+
+ // CIEŚNINY / KANAŁ
+ {n:"Cieśnina Magellana",x:58,y:88},
+ {n:"Cieśnina Drake’a",x:60,y:92},
+ {n:"Kanał Panamski",x:50,y:50},
+
+ // WYSPY
+ {n:"Ziemia Ognista",x:58,y:90},{n:"Trynidad",x:57,y:50},
+ {n:"Galapagos",x:42,y:58},{n:"Falklandy",x:65,y:85},
+
+ // RZEKI
+ {n:"Amazonka",x:60,y:60},{n:"Orinoko",x:62,y:55},
+ {n:"Parana",x:60,y:75},{n:"Urugwaj",x:62,y:78},
+ {n:"Sao Francisco",x:65,y:65},
+
+ // JEZIORA
+ {n:"Maracaibo",x:62,y:52},{n:"Titicaca",x:55,y:70},
+
+ // GÓRY / WYŻYNY / NIZINY
+ {n:"Andy",x:55,y:70},{n:"Wyżyna Brazylijska",x:65,y:68},
+ {n:"Wyżyna Patagońska",x:60,y:85},
+ {n:"Wyżyna Gujańska",x:62,y:57},
+ {n:"Wyżyna Boliwijska",x:55,y:72},
+ {n:"Nizina Orinoko",x:62,y:56},
+ {n:"Nizina Amazonki",x:60,y:62},
+ {n:"Nizina La Platy",x:62,y:78},
+
+ // PUSTYNIA
+ {n:"Atakama",x:55,y:75}
+];
+
+let data=[],i=0,score=0;
+const q=document.getElementById("question");
+const s=document.getElementById("score");
+const map=document.getElementById("map");
+const ans=document.getElementById("answer");
+
+function startGame(arr){
+ document.getElementById("menu").style.display="none";
+ document.getElementById("game").style.display="block";
+ data=[...arr]; i=0; score=0;
+ load();
+}
+
+function load(){
+ q.textContent="Zaznacz: "+data[i].n;
+ s.textContent="Punkty: "+score;
+ ans.style.display="none";
+}
+
+map.onclick=e=>{
+ const r=map.getBoundingClientRect();
+ const x=((e.clientX-r.left)/r.width)*100;
+ const y=((e.clientY-r.top)/r.height)*100;
+ const dx=x-data[i].x, dy=y-data[i].y;
+ ans.style.left=data[i].x+"%";
+ ans.style.top=data[i].y+"%";
+ ans.style.display="block";
+ if(Math.sqrt(dx*dx+dy*dy)<6){score++;alert("✅ Dobrze");}
+ else alert("❌ Źle");
+ i++;
+ if(i<data.length) load();
+ else alert("Koniec! Wynik: "+score+"/"+data.length);
+};
+</script>
+
+</body>
+</html>
